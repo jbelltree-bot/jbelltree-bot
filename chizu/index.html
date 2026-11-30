@@ -361,8 +361,9 @@ const FLAGS = {"cn":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=
        細長い国を押しやすく・北朝鮮とパキスタンの説明を直す・にがてリストを弱い順に
    3.1 国旗を別のカードにするのをやめ、国の問題の第1問に（国旗→地域→地図→特ちょうの4問）。
        国名は国旗の問題に答えてから出す。「ぜんぶ／国／国旗」の切りかえはなくす。
-       国旗はどの国もはじめてなので、記録を一度だけ最初からにする */
-const APP_VERSION = "ver 3.1 (2026-11-30)";
+       国旗はどの国もはじめてなので、記録を一度だけ最初からにする
+   3.2 国旗の問題は、正解のときも「つぎへ」を押すまで進まない（答えを見る時間が短すぎた） */
+const APP_VERSION = "ver 3.2 (2026-11-30)";
 const STORAGE_KEY = "world-atlas-srs-stats";
 const LAST_KEY = STORAGE_KEY + ".lastOpened";
 // 記録を一度だけ最初からにするための印。この値を変えると、どの端末でも次に開いたとき1回だけゼロになる。
@@ -833,17 +834,12 @@ function selectFlag(picked, btnEl){
 
   const ff = $("flagFeedback");
   ff.classList.add("show");
-  if(answers.flag){
-    ff.textContent = "せいかい。つぎは、この国の地域。";
-    $("promptSub").textContent = "";
-    const item = currentItem;
-    setTimeout(()=>{ if(currentItem === item && stage === "flag") enterContinentStage(); }, 700);
-  }else{
-    // まちがえたときは、国旗を見くらべる時間がほしいので、自分のタイミングで進む
-    ff.textContent = "この国旗は " + current.name + "。えらんだ " + picked.name + " の国旗とくらべてみよう。";
-    $("promptSub").textContent = "";
-    showContinue("つぎへ(この国の地域)", enterContinentStage);
-  }
+  ff.textContent = answers.flag
+    ? "せいかい。" + current.name + " の国旗です。"
+    : "この国旗は " + current.name + "。えらんだ " + picked.name + " の国旗とくらべてみよう。";
+  $("promptSub").textContent = "";
+  // 正解でもまちがいでも、自動では進めない。国旗と国名を見て確かめてから、自分で「つぎへ」を押す
+  showContinue("つぎへ(この国の地域)", enterContinentStage);
 }
 
 // 第2問：地域
